@@ -172,13 +172,11 @@ const timeline = [
   const keyLightEl = document.getElementById('key-light');
   const autocompleteEl = document.getElementById('autocomplete-popup');
   const closingTermEl = document.getElementById('closing-terminal');
-  const progressFillEl = document.getElementById('progress-fill');
   const stage3DEl = document.getElementById('camera-stage');
   const cameraEl = document.getElementById('camera');
   const rowsContainer = document.getElementById('rows-container');
   const blackCurtain = document.getElementById('black-curtain');
   const speedBadge = document.getElementById('speed-badge');
-  const startHint = document.getElementById('start-hint');
 
   if (!viewportEl || !ambientGlowEl || !stage3DEl || !cameraEl || !rowsContainer || !blackCurtain || !speedBadge) {
     return;
@@ -454,7 +452,6 @@ const timeline = [
   }
 
   function startOrToggle() {
-    if (startHint) startHint.classList.add('hidden');
     if (isPaused) {
       ensureAnalyser();
       if (audioCtx && audioCtx.state === 'suspended') {
@@ -527,20 +524,41 @@ const timeline = [
           tok.el.textContent = tok.raw;
           tok.typedCount = tok.length;
         }
-        tok.el.classList.remove('word-zoom', 'just-landed');
+        if (tok.zoomState) {
+          tok.el.classList.remove('word-zoom');
+          tok.zoomState = false;
+        }
+        if (tok.landedState) {
+          tok.el.classList.remove('just-landed');
+          tok.landedState = false;
+        }
       } else if (mode === 'future') {
         if (tok.typedCount !== 0) {
           tok.el.textContent = '';
           tok.typedCount = 0;
         }
-        tok.el.classList.remove('word-zoom', 'just-landed');
+        if (tok.zoomState) {
+          tok.el.classList.remove('word-zoom');
+          tok.zoomState = false;
+        }
+        if (tok.landedState) {
+          tok.el.classList.remove('just-landed');
+          tok.landedState = false;
+        }
       } else if (time >= tok.end) {
         if (tok.typedCount !== tok.length) {
           tok.el.textContent = tok.raw;
           tok.typedCount = tok.length;
         }
-        tok.el.classList.remove('word-zoom');
-        tok.el.classList.toggle('just-landed', tok.isWord && time - tok.end < 0.22);
+        if (tok.zoomState) {
+          tok.el.classList.remove('word-zoom');
+          tok.zoomState = false;
+        }
+        const landed = tok.isWord && time - tok.end < 0.22;
+        if (tok.landedState !== landed) {
+          tok.el.classList.toggle('just-landed', landed);
+          tok.landedState = landed;
+        }
       } else if (time >= tok.start) {
         const p = clamp((time - tok.start) / Math.max(0.001, tok.end - tok.start), 0, 1);
         const chars = Math.max(1, Math.floor(p * tok.length));
@@ -552,8 +570,14 @@ const timeline = [
           tok.el.textContent = tok.raw.slice(0, chars);
           tok.typedCount = chars;
         }
-        tok.el.classList.toggle('word-zoom', tok.isWord);
-        tok.el.classList.remove('just-landed');
+        if (tok.zoomState !== tok.isWord) {
+          tok.el.classList.toggle('word-zoom', tok.isWord);
+          tok.zoomState = tok.isWord;
+        }
+        if (tok.landedState) {
+          tok.el.classList.remove('just-landed');
+          tok.landedState = false;
+        }
         focus = tok;
         if (cur && cur.previousSibling !== tok.el && tok.el.parentNode) {
           tok.el.parentNode.insertBefore(cur, tok.el.nextSibling);
@@ -563,15 +587,23 @@ const timeline = [
           tok.el.textContent = '';
           tok.typedCount = 0;
         }
-        tok.el.classList.remove('word-zoom', 'just-landed');
+        if (tok.zoomState) {
+          tok.el.classList.remove('word-zoom');
+          tok.zoomState = false;
+        }
+        if (tok.landedState) {
+          tok.el.classList.remove('just-landed');
+          tok.landedState = false;
+        }
       }
     }
     return focus;
   }
 
+
   let curCamX = 0;
   let curCamY = 0;
-  let curScale = 1.13;
+  let curScale = 0.88;
   let curRotX = 0;
   let curRotY = 0;
   let curRotZ = 0;
@@ -583,6 +615,11 @@ const timeline = [
   let smoothBass = 0;
   let prevLineIdx = -1;
   let prevDualLineIdx = -1;
+  let lastHacked = null;
+  let lastDualMode = null;
+  let lastOutroFade = null;
+  let lastClosingTerm = null;
+  let lastAcShown = false;
   let isInitialFrame = true;
   let lastFrameTime = performance.now();
 
@@ -600,6 +637,7 @@ const timeline = [
     impRotZ = 0;
     impPanX = 0;
     document.body.classList.remove('hacked-mode', 'dual-mode');
+    viewportEl.classList.remove('outro-fade');
     if (autocompleteEl) autocompleteEl.classList.remove('show');
     if (closingTermEl) closingTermEl.classList.remove('show');
     if (audioEl) {
@@ -620,11 +658,9 @@ const timeline = [
 
     const currentTime = getCurrentTime();
     smoothBass += (getBassLevel() - smoothBass) * (1 - Math.exp(-dt * 14));
-    if (progressFillEl) {
-      progressFillEl.style.width = `${clamp((currentTime / totalLyricsDuration) * 100, 0, 100).toFixed(2)}%`;
-    }
 
-    if (currentTime >= totalLyricsDuration) {
+    const fadeStart = totalLyricsDuration - 0.35;
+    if (currentTime >= fadeStart) {
       blackCurtain.classList.add('fade-black');
       if (AUTO_LOOP && !isResetting && currentTime >= totalLyricsDuration + BLACK_PAUSE_END) {
         restartExperience();
@@ -644,8 +680,16 @@ const timeline = [
     const isLastLine = idx === lineNodes.length - 1;
     const isClosingPullback = isLastLine && currentTime >= activeLine.typingEnd + 0.05;
 
+    if (lastOutroFade !== isClosingPullback) {
+      viewportEl.classList.toggle('outro-fade', isClosingPullback);
+      lastOutroFade = isClosingPullback;
+    }
     if (closingTermEl) {
-      closingTermEl.classList.toggle('show', isClosingPullback && currentTime < totalLyricsDuration);
+      const showTerm = isClosingPullback && currentTime < fadeStart + 0.25;
+      if (lastClosingTerm !== showTerm) {
+        closingTermEl.classList.toggle('show', showTerm);
+        lastClosingTerm = showTerm;
+      }
     }
 
     if (prevLineIdx !== idx) {
@@ -654,7 +698,7 @@ const timeline = [
           activeLine.angle === 'drop-punch' ||
           activeLine.angle === 'whip-left' ||
           activeLine.angle === 'whip-right';
-        punchScale = heavy ? 0.068 : 0.032;
+        punchScale = heavy ? 0.055 : 0.026;
         const dir = idx % 2 === 0 ? 1 : -1;
         impRotZ = (heavy ? 1.8 : 0.9) * dir;
         impRotY = (activeLine.angle === 'whip-left' ? -3.0 : activeLine.angle === 'whip-right' ? 3.0 : 1.2 * dir);
@@ -672,7 +716,7 @@ const timeline = [
       prevDualLineIdx = idx;
       if (editCamEnabled) {
         const counterDir = idx % 2 === 0 ? -1 : 1;
-        punchScale += 0.024;
+        punchScale += 0.02;
         impRotY += 1.8 * counterDir;
         impRotZ += 0.7 * counterDir;
         impRotX += 0.6;
@@ -689,9 +733,15 @@ const timeline = [
       activeLine.glitch &&
       currentTime >= activeLine.start &&
       currentTime <= activeLine.start + 1.1;
-    document.body.classList.toggle('hacked-mode', activeLine.glitch);
-    document.body.classList.toggle('dual-mode', activeLine.hasDual && currentTime >= activeLine.dualStart);
-    document.documentElement.style.setProperty('--bass-glow', smoothBass.toFixed(3));
+    const isDualActive = activeLine.hasDual && currentTime >= activeLine.dualStart;
+    if (lastHacked !== activeLine.glitch) {
+      document.body.classList.toggle('hacked-mode', activeLine.glitch);
+      lastHacked = activeLine.glitch;
+    }
+    if (lastDualMode !== isDualActive) {
+      document.body.classList.toggle('dual-mode', isDualActive);
+      lastDualMode = isDualActive;
+    }
 
     if (cursorEl.parentElement !== activeLine.codeLineEl) {
       activeLine.codeLineEl.appendChild(cursorEl);
@@ -711,19 +761,27 @@ const timeline = [
     const dualBreathing = Boolean(dpw && currentTime >= dpw.start && currentTime <= dpw.end);
     const isBreathing = mainBreathing || dualBreathing;
 
-    cursorEl.classList.toggle('breathing', mainBreathing);
-    dualCursorEl.classList.toggle('breathing', dualBreathing);
+    if (cursorEl.classList.contains('breathing') !== mainBreathing) {
+      cursorEl.classList.toggle('breathing', mainBreathing);
+    }
+    if (dualCursorEl.classList.contains('breathing') !== dualBreathing) {
+      dualCursorEl.classList.toggle('breathing', dualBreathing);
+    }
 
     let pFocus = null;
     let dFocus = null;
     lineNodes.forEach((line, i) => {
       const mode = i < idx ? 'past' : i === idx ? 'active' : 'future';
-      line.rowEl.className =
+      const nextCls =
         'row' +
         (mode === 'active' ? ' active-line' : mode === 'past' ? ' past-line' : '') +
         (mode === 'active' && isBreathing ? ' breathing' : '') +
         (line.glitch ? ' glitch-row' : '') +
         (mode === 'active' && violent ? ' violent-glitch' : '');
+      if (line.lastRowCls !== nextCls) {
+        line.rowEl.className = nextCls;
+        line.lastRowCls = nextCls;
+      }
 
       const f1 = updateTokenList(
         line.tokens,
@@ -736,7 +794,11 @@ const timeline = [
 
       if (line.hasDual) {
         if (line.dualTrackEl) {
-          line.dualTrackEl.classList.toggle('waiting-dual', mode === 'active' && currentTime < line.dualStart);
+          const waitDual = mode === 'active' && currentTime < line.dualStart;
+          if (line.lastWaitDual !== waitDual) {
+            line.dualTrackEl.classList.toggle('waiting-dual', waitDual);
+            line.lastWaitDual = waitDual;
+          }
         }
         const f2 = updateTokenList(
           line.dualTokens,
@@ -775,7 +837,11 @@ const timeline = [
           : (mpw && mpw.popup && currentTime >= mpw.start - 0.04 && currentTime <= mpw.end + 0.08)
             ? { pw: mpw, anchor: cursorEl }
             : null;
-      autocompleteEl.classList.toggle('show', Boolean(acPw));
+      const showAc = Boolean(acPw);
+      if (lastAcShown !== showAc) {
+        autocompleteEl.classList.toggle('show', showAc);
+        lastAcShown = showAc;
+      }
       if (acPw) {
         let ax = 0;
         let ay = 0;
@@ -786,13 +852,15 @@ const timeline = [
           c = c.offsetParent;
         }
         autocompleteEl.style.left = `${ax}px`;
-        autocompleteEl.style.top = `${ay + (acPw.anchor.offsetHeight || 36) + 8}px`;
+        autocompleteEl.style.top = `${ay + (acPw.anchor.offsetHeight || 42) + 8}px`;
       }
     }
 
     const viewW = viewportEl.clientWidth;
     const viewH = viewportEl.clientHeight;
-    const baseScale = portraitMode ? 1.0 : 1.12;
+    const rowFontSize = parseFloat(getComputedStyle(activeLine.rowEl).fontSize) || 38;
+    const gutterW = activeLine.lnEl ? activeLine.lnEl.offsetWidth : 64;
+    const baseScale = portraitMode ? 0.80 : 0.88;
     const angleDef = CAMERA_ANGLES[activeLine.angle] || CAMERA_ANGLES.center;
     const portraitFactor = portraitMode ? 0.62 : 1.0;
 
@@ -803,21 +871,21 @@ const timeline = [
     let targetPanX = 0;
 
     if (editCamEnabled) {
-      const floatZ = Math.sin(currentTime * 1.45) * 0.55 + Math.cos(currentTime * 2.2) * 0.22;
-      const floatX = Math.cos(currentTime * 1.15) * 0.45;
-      const floatY = Math.sin(currentTime * 1.30) * 0.55;
-      const breathZoom = isBreathing ? 0.032 : 0;
-      targetRotX = (angleDef.rotateX + floatX + impRotX + (isBreathing ? 0.6 : 0)) * portraitFactor;
+      const floatZ = Math.sin(currentTime * 1.45) * 0.52 + Math.cos(currentTime * 2.2) * 0.20;
+      const floatX = Math.cos(currentTime * 1.15) * 0.42;
+      const floatY = Math.sin(currentTime * 1.30) * 0.52;
+      const breathZoom = isBreathing ? 0.026 : 0;
+      targetRotX = (angleDef.rotateX + floatX + impRotX + (isBreathing ? 0.5 : 0)) * portraitFactor;
       targetRotY = (angleDef.rotateY + floatY + impRotY) * portraitFactor;
       targetRotZ = (angleDef.rotateZ + floatZ + impRotZ) * portraitFactor;
       targetScale =
-        baseScale + angleDef.scaleBoost + punchScale + breathZoom + smoothBass * 0.035;
+        baseScale + angleDef.scaleBoost * 0.82 + punchScale + breathZoom + smoothBass * 0.028;
       targetPanX = (angleDef.panX + impPanX) * portraitFactor;
       if (isClosingPullback) {
-        targetRotX = 0.6 * portraitFactor;
+        targetRotX = 0.5 * portraitFactor;
         targetRotY = 0;
         targetRotZ = 0;
-        targetScale = portraitMode ? 0.86 : 0.90;
+        targetScale = portraitMode ? 0.70 : 0.72;
         targetPanX = 0;
       }
     }
@@ -829,16 +897,15 @@ const timeline = [
       keyLightEl.style.transform = `translate3d(${(curRotY * -2.2).toFixed(1)}px, ${(curRotX * 1.6).toFixed(1)}px, 0)`;
     }
 
-    const row = activeLine.rowEl;
-    const gutterLeft = getAbsoluteX(row);
+    const gutterLeft = getAbsoluteX(activeLine.rowEl);
 
     let focusBiasY = 0;
     if (activeLine.hasDual && currentTime >= activeLine.dualStart) {
-      if (dFocus && !pFocus) focusBiasY = 10;
-      else if (pFocus && !dFocus) focusBiasY = -8;
+      if (dFocus && !pFocus) focusBiasY = 12;
+      else if (pFocus && !dFocus) focusBiasY = -10;
     }
-    const lineCenterY = row.offsetTop + row.offsetHeight / 2 + focusBiasY;
-    const targetCamY = viewH / 2 - lineCenterY - (isClosingPullback ? viewH * 0.10 : 0);
+    const lineCenterY = activeLine.rowEl.offsetTop + activeLine.rowEl.offsetHeight / 2 + focusBiasY;
+    const targetCamY = viewH / 2 - lineCenterY - (isClosingPullback ? viewH * 0.12 : 0);
 
     if (isInitialFrame) {
       curScale = targetScale;
@@ -847,8 +914,6 @@ const timeline = [
     }
     const liveScale = curScale;
 
-    const rowFontSize = parseFloat(getComputedStyle(row).fontSize) || 32;
-    const gutterW = activeLine.lnEl ? activeLine.lnEl.offsetWidth : 56;
     const estRowWidth = gutterW + activeLine.maxChars * rowFontSize * 0.61;
     const scaledRowWidth = estRowWidth * liveScale;
 
@@ -862,8 +927,8 @@ const timeline = [
     const stageLeft = viewW / 2 + (desiredScreenLeft - viewW / 2) / liveScale;
     const baseCamX = stageLeft - gutterLeft + targetPanX / liveScale;
 
-    const mainCursorRel = cursorEl.offsetWidth > 0 ? getAbsoluteX(cursorEl) : 0;
-    const dualCursorRel = activeLine.hasDual && dualCursorEl.offsetWidth > 0 ? getAbsoluteX(dualCursorEl) : 0;
+    const mainCursorRel = cursorEl.parentElement ? getAbsoluteX(cursorEl) : 0;
+    const dualCursorRel = showDualCursor && dualCursorEl.parentElement ? getAbsoluteX(dualCursorEl) : 0;
     const leadCursorRel = Math.max(mainCursorRel, dualCursorRel);
     const activeCursorRel =
       pFocus && dFocus

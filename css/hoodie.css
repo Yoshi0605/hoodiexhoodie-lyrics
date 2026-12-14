@@ -24,7 +24,6 @@
   --c-dual-prop: #93c5fd;
   --c-dual-str: #f0abfc;
   --c-dual-b: #818cf8;
-  --bass-glow: 0;
 }
 
 html,
@@ -69,7 +68,12 @@ body.portrait-mode #viewport {
   inset: 0;
   pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.78) 100%);
+  transition: opacity 0.9s ease, background 0.9s ease;
   z-index: 35;
+}
+
+#viewport.outro-fade::after {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.18) 22%, rgba(0, 0, 0, 0.94) 85%);
 }
 
 #ambient-glow {
@@ -82,7 +86,8 @@ body.portrait-mode #viewport {
     rgba(14, 34, 72, 0.08) 38%,
     rgba(4, 6, 11, 0) 72%
   );
-  transition: background 0.7s ease, opacity 0.6s ease;
+  will-change: transform, opacity;
+  transition: background 0.7s ease;
   z-index: 1;
 }
 
@@ -114,7 +119,8 @@ body.hacked-mode #ambient-glow {
     rgba(99, 102, 241, 0.04) 45%,
     transparent 75%
   );
-  transition: background 0.8s ease, opacity 0.5s ease;
+  will-change: transform, opacity;
+  transition: background 0.8s ease;
   z-index: 2;
 }
 
@@ -179,29 +185,27 @@ body.hacked-mode #key-light {
   justify-content: flex-start;
   text-align: left;
   min-height: 2.15em;
-  padding: 10px 18px 10px 0;
+  padding: 12px 22px 12px 0;
   gap: 0.16em;
-  border-radius: 6px;
-  font-size: clamp(24px, 3.6vw, 44px);
+  border-radius: 7px;
+  font-size: clamp(30px, 4.5vw, 55px);
   font-weight: 600;
   line-height: 1.55;
   letter-spacing: 0.015em;
+  text-rendering: geometricPrecision;
   white-space: pre;
   opacity: 0.16;
-  filter: blur(3.4px);
+  filter: blur(2.4px);
   transform: scale(0.96);
   transform-origin: left center;
   transition:
-    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    background 0.35s ease,
-    box-shadow 0.35s ease;
+    opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
   backface-visibility: hidden;
 }
 
 body.portrait-mode .row {
-  font-size: clamp(15px, 2.3vw, 21px);
+  font-size: clamp(19px, 2.9vw, 27px);
 }
 
 .line-track {
@@ -215,7 +219,7 @@ body.portrait-mode .row {
 .line-track-dual {
   font-size: 0.88em;
   line-height: 1.48;
-  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .line-track-dual.waiting-dual {
@@ -226,21 +230,21 @@ body.portrait-mode .row {
 /* Gutter numbers aligned cleanly with VS Code indentation */
 .ln {
   flex: none;
-  width: clamp(44px, 5vw, 72px);
-  padding-right: clamp(16px, 2.2vw, 32px);
+  width: clamp(54px, 6vw, 88px);
+  padding-right: clamp(20px, 2.6vw, 38px);
   text-align: right;
   color: var(--c-gutter);
-  font-size: clamp(13px, 1.8vw, 19px);
+  font-size: clamp(16px, 2.2vw, 24px);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   user-select: none;
-  transition: color 0.35s ease, opacity 0.35s ease;
+  transition: color 0.28s ease, opacity 0.28s ease;
 }
 
 body.portrait-mode .ln {
-  width: 40px;
-  padding-right: 12px;
-  font-size: 13px;
+  width: 48px;
+  padding-right: 14px;
+  font-size: 16px;
 }
 
 .ln-dual {
@@ -251,15 +255,15 @@ body.portrait-mode .ln {
 
 .row.active-line {
   opacity: 1 !important;
-  filter: blur(0px) !important;
+  filter: none !important;
   transform: scale(1) !important;
-  background: rgba(255, 255, 255, calc(0.025 + var(--bass-glow, 0) * 0.02));
-  box-shadow: inset 2px 0 0 rgba(103, 232, 249, calc(0.68 + var(--bass-glow, 0) * 0.3));
+  background: rgba(255, 255, 255, 0.032);
+  box-shadow: inset 2.5px 0 0 rgba(103, 232, 249, 0.78);
 }
 
 .row.glitch-row.active-line {
-  background: rgba(255, 20, 68, calc(0.036 + var(--bass-glow, 0) * 0.028));
-  box-shadow: inset 2px 0 0 rgba(255, 46, 85, calc(0.8 + var(--bass-glow, 0) * 0.2));
+  background: rgba(255, 20, 68, 0.044);
+  box-shadow: inset 2.5px 0 0 rgba(255, 46, 85, 0.88);
 }
 
 .row.active-line .ln {
@@ -281,7 +285,7 @@ body.portrait-mode .ln {
 
 .row.past-line {
   opacity: 0.36;
-  filter: blur(1.5px);
+  filter: blur(1.2px);
   transform: scale(0.982);
 }
 
@@ -570,7 +574,7 @@ body.hacked-mode .neon-cursor-dual {
   opacity: 0;
   pointer-events: none;
   z-index: 40;
-  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #black-curtain.fade-black {
@@ -582,14 +586,14 @@ body.hacked-mode .neon-cursor-dual {
   flex-direction: column;
   align-items: stretch;
   width: max-content;
-  margin-left: calc(clamp(44px, 5vw, 72px) + clamp(16px, 2.2vw, 32px));
-  margin-bottom: 12px;
+  margin-left: calc(clamp(54px, 6vw, 88px) + clamp(20px, 2.6vw, 38px));
+  margin-bottom: 14px;
   user-select: none;
   pointer-events: none;
 }
 
 body.portrait-mode .editor-chrome {
-  margin-left: calc(40px + 12px);
+  margin-left: calc(48px + 14px);
 }
 
 .file-tab-card {
@@ -600,9 +604,9 @@ body.portrait-mode .editor-chrome {
   border-top: 2px solid #7aa2f7;
   border-bottom: none;
   border-radius: 7px 7px 0 0;
-  padding: 0 12px;
+  padding: 0 14px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'JetBrains Mono', monospace;
-  font-size: clamp(11px, 1.4vw, 14px);
+  font-size: clamp(13.5px, 1.65vw, 17px);
   color: #e4e8f7;
   box-shadow: 0 -2px 14px rgba(56, 189, 248, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: border-top-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
@@ -618,8 +622,8 @@ body.portrait-mode .editor-chrome {
 }
 
 .window-dots .dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   opacity: 0.78;
 }
@@ -629,20 +633,20 @@ body.portrait-mode .editor-chrome {
 .dot-green { background: #27c93f; }
 
 body.portrait-mode .file-tab-card {
-  font-size: 10.5px;
-  padding: 0 8px;
+  font-size: 13px;
+  padding: 0 10px;
 }
 
 body.portrait-mode .file-tab {
-  padding: 5px 6px 6px;
-  gap: 5px;
+  padding: 6px 7px 7px;
+  gap: 6px;
 }
 
 .file-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px 7px;
+  gap: 7px;
+  padding: 7px 12px 8px;
   opacity: 0.56;
 }
 
@@ -669,7 +673,7 @@ body.hacked-mode .file-tab-card {
 }
 
 .tab-close {
-  font-size: 15px;
+  font-size: 16px;
   color: #787c99;
   margin-left: auto;
   padding-left: 8px;
@@ -679,12 +683,12 @@ body.hacked-mode .file-tab-card {
 .editor-breadcrumbs {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 14px;
+  gap: 9px;
+  padding: 6px 16px;
   background: linear-gradient(180deg, rgba(13, 17, 26, 0.88) 0%, rgba(7, 10, 16, 0.58) 100%);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 0 0 7px 7px;
-  font-size: clamp(11.5px, 1.2vw, 13px);
+  font-size: clamp(13.5px, 1.45vw, 16px);
   font-weight: 500;
   color: #64748b;
   letter-spacing: 0.02em;
@@ -721,13 +725,13 @@ body.hacked-mode .file-tab-card {
   position: absolute;
   left: 0;
   top: 0;
-  min-width: 215px;
-  padding: 4px;
-  border-radius: 6px;
-  background: rgba(13, 18, 28, 0.94);
+  min-width: 250px;
+  padding: 5px;
+  border-radius: 7px;
+  background: rgba(13, 18, 28, 0.95);
   border: 1px solid rgba(122, 162, 247, 0.28);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 16px rgba(56, 189, 248, 0.12);
-  font-size: clamp(12px, 1.3vw, 14px);
+  font-size: clamp(14px, 1.55vw, 17px);
   pointer-events: none;
   opacity: 0;
   transform: translate3d(0, 4px, 0) scale(0.97);
@@ -770,23 +774,31 @@ body.hacked-mode .file-tab-card {
 #closing-terminal {
   position: absolute;
   left: 50%;
-  bottom: 10%;
-  width: min(760px, 82vw);
-  transform: translate(-50%, 14px);
-  background: rgba(10, 14, 22, 0.92);
+  bottom: 24%;
+  width: min(640px, 84vw);
+  transform: translate(-50%, 16px) scale(0.98);
+  background: rgba(10, 14, 22, 0.90);
   border: 1px solid rgba(122, 162, 247, 0.22);
-  border-radius: 8px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78);
+  border-radius: 10px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.82), 0 0 28px rgba(56, 189, 248, 0.08);
   padding: 10px 16px 14px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 28;
+}
+
+body.portrait-mode #closing-terminal {
+  bottom: 25%;
+  width: 84%;
+  padding: 9px 12px 12px;
 }
 
 #closing-terminal.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0) scale(1);
 }
 
 .term-tabs {
@@ -841,47 +853,6 @@ body.hacked-mode .file-tab-card {
 #speed-badge.show {
   opacity: 1;
   transform: translateY(0);
-}
-
-#start-hint {
-  position: absolute;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(9, 10, 14, 0.85);
-  color: #d4d4d8;
-  font-size: 12px;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-  z-index: 50;
-}
-
-#progress-track {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.05);
-  pointer-events: none;
-  z-index: 45;
-}
-
-#progress-fill {
-  width: 0%;
-  height: 100%;
-  background: linear-gradient(90deg, #38bdf8, #a855f7, #ff4d6d);
-  box-shadow: 0 0 10px rgba(103, 232, 249, 0.55);
-  transition: width 0.08s linear;
-}
-
-#start-hint.hidden {
-  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
