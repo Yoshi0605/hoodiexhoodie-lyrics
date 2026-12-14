@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hoodie × Hoodie</title>
+    <meta
+      name="description"
+      content="Kinetic VS Code lyric visualizer for the TikTok Hoodie × Hoodie trend with syntax-highlighted typing, 3D edit camera angles, aligned dual-verse tracks, and synchronized audio."
+    />
+    <meta property="og:title" content="Hoodie × Hoodie — Code Lyrics" />
+    <meta
+      property="og:description"
+      content="Kinetic VS Code lyric visualizer for the TikTok Hoodie × Hoodie trend."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/hoodie.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="ambient-glow"></div>
+      <div id="key-light"></div>
+      <div id="speed-badge">SPEED: 1.00x</div>
+      <div id="black-curtain"></div>
+      <div id="start-hint">Click anywhere or press Space to play · R restart · C edit cam · P 9:16</div>
+
+      <div id="camera-stage">
+        <div id="camera">
+          <div id="rows-container">
+            <div class="editor-chrome" aria-hidden="true">
+              <div class="file-tab-card">
+                <div class="window-dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="file-tab">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 3L5.4 19.2L12 21L18.6 19.2L20 3H4Z" fill="#E34F26" />
+                    <path d="M12 4.5V19.6L17.3 18.1L18.5 4.5H12Z" fill="#EF652A" />
+                    <path
+                      d="M7.5 7.5H16.5L16.3 9.5H9.6L9.8 11.7H16.1L15.6 17L12 18L8.4 17L8.1 14H10.1L10.3 15.5L12 16L13.7 15.5L13.9 13.5H7.9L7.5 7.5Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                  <span class="tab-title">index.html</span>
+                </div>
+                <span class="tab-separator">|</span>
+                <div class="file-tab">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 3L5.4 19.2L12 21L18.6 19.2L20 3H4Z" fill="#1572B6" />
+                    <path d="M12 4.5V19.6L17.3 18.1L18.5 4.5H12Z" fill="#33A9DC" />
+                    <path
+                      d="M7.5 7.5H16.5L16.2 9.5H11.8L16 11.3L15.6 17L12 18L8.4 17L8.1 14H10.1L10.3 15.5L12 16L13.7 15.5L13.9 13.3H8L8.2 11.4L12.3 9.5H7.7L7.5 7.5Z"
+                      fill="#FFFFFF"
+                    />
+                  </svg>
+                  <span class="tab-title">hoodie.css</span>
+                </div>
+                <span class="tab-separator">|</span>
+                <div class="file-tab tab-active">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="2" fill="#F7DF1E" />
+                    <path
+                      d="M10.5 16.7C10.5 17.8 9.9 18.3 8.9 18.3C8.2 18.3 7.7 18 7.3 17.4L8.6 16.5C8.8 16.9 9 17.1 9.3 17.1C9.6 17.1 9.8 16.9 9.8 16.4V11.8H11.2V16.7H10.5ZM14.6 18.4C13.4 18.4 12.6 17.8 12.2 17L13.4 16.2C13.7 16.7 14.1 17.1 14.7 17.1C15.2 17.1 15.6 16.8 15.6 16.4C15.6 15.9 15.2 15.7 14.5 15.4L14.1 15.2C13 14.7 12.4 14.1 12.4 13C12.4 11.9 13.2 11.1 14.5 11.1C15.5 11.1 16.2 11.5 16.6 12.3L15.4 13.1C15.2 12.6 14.9 12.4 14.5 12.4C14 12.4 13.8 12.7 13.8 13C13.8 13.4 14 13.6 14.8 13.9L15.2 14.1C16.5 14.6 17.1 15.2 17.1 16.4C17.1 17.7 16.1 18.4 14.6 18.4Z"
+                      fill="#000000"
+                    />
+                  </svg>
+                  <span class="tab-title">hoodie.js</span>
+                </div>
+                <span class="tab-separator">|</span>
+                <div class="file-tab">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="3" fill="#FF5C8A" />
+                    <path
+                      d="M14.5 7.5V14.2C14.1 13.9 13.6 13.8 13 13.8C11.6 13.8 10.5 14.7 10.5 15.8C10.5 16.9 11.6 17.8 13 17.8C14.4 17.8 15.5 16.9 15.5 15.8V10.1L17.8 10.6V8.3L14.5 7.5Z"
+                      fill="#FFFFFF"
+                    />
+                    <path d="M7.5 12H9.2V16H7.5V12ZM7.5 8.5H9.2V10.5H7.5V8.5Z" fill="#FFFFFF" opacity="0.7" />
+                  </svg>
+                  <span class="tab-title">hoodie_x_hoodie.mp3</span>
+                </div>
+                <span class="tab-close">×</span>
+              </div>
+              <div class="editor-breadcrumbs">
+                <span class="crumb-path">js</span><span class="crumb-sep">›</span><span class="crumb-file">hoodie.js</span><span class="crumb-sep">›</span><span class="crumb-kw">fn</span><span class="crumb-fn">stillRocking</span>
+              </div>
+            </div>
+          </div>
+          <div id="autocomplete-popup" aria-hidden="true">
+            <div class="ac-item ac-selected"><span class="ac-icon">abc</span><span>"hoodie"</span><span class="ac-meta">string</span></div>
+            <div class="ac-item"><span class="ac-icon">ƒ</span><span>rocking()</span><span class="ac-meta">chorus</span></div>
+            <div class="ac-item"><span class="ac-icon">×</span><span>hoodie_x_hoodie</span><span class="ac-meta">track</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="closing-terminal" aria-hidden="true">
+        <div class="term-tabs">
+          <span class="term-tab">PROBLEMS</span>
+          <span class="term-tab">OUTPUT</span>
+          <span class="term-tab term-tab-active">TERMINAL</span>
+          <span class="term-tab">CONSOLE</span>
+        </div>
+        <div class="term-body">
+          <div class="term-line"><span class="term-dir">~/hoodie-x-hoodie</span> <span class="term-arrow">→</span> <span class="term-cmd">i'm still rocking your... "hoodie"</span></div>
+          <div class="term-line"><span class="term-ok">✓ done</span> <span class="term-muted">· synced to beat (hoodie × hoodie)</span></div>
+        </div>
+      </div>
+      <div id="progress-track" aria-hidden="true"><div id="progress-fill"></div></div>
+    </div>
+
+    <script src="js/hoodie.js" defer></script>
+  </body>
+</html>
